@@ -274,9 +274,10 @@ const getAdminReports = async (req, res) => {
       params
     );
 
-    // Get total users count
+    // Get total users count (role is stored as 'user' for attendees)
     const [usersCount] = await promisePool.query(
-      'SELECT COUNT(*) as totalUsers FROM users WHERE role = "attendee"'
+      'SELECT COUNT(*) as totalUsers FROM users WHERE role = ?',
+      ['user']
     );
 
     // Calculate growth
@@ -301,8 +302,8 @@ const getAdminReports = async (req, res) => {
     );
 
     const [prevUsersCount] = await promisePool.query(
-      'SELECT COUNT(*) as prevUsers FROM users WHERE role = "attendee" AND created_at < ?',
-      [start]
+      'SELECT COUNT(*) as prevUsers FROM users WHERE role = ? AND created_at < ?',
+      ['user', start]
     );
 
     const revenueGrowth = prevStats[0].prevRevenue > 0
